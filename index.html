@@ -796,66 +796,7 @@ function bdayChipColor(name) {
   return palette[h % palette.length];
 }
 
-// ===== 农历日期转换（1900-2100），用于生日提醒月历显示农历 =====
-const _LUNAR_INFO = [0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
-0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
-0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
-0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
-0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
-0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
-0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
-0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
-0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
-0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
-0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
-0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
-0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
-0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
-0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
-0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
-0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
-0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
-0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
-0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0xf252,
-0x0d520];
-function _lYearDays(y){var i,sum=348;for(i=0x8000;i>0x8;i>>=1)sum+=(_LUNAR_INFO[y-1900]&i)?1:0;return(sum+_leapDays(y));}
-function _leapDays(y){if(_leapMonth(y)){return((_LUNAR_INFO[y-1900]&0x10000)?30:29);}return(0);}
-function _leapMonth(y){return((_LUNAR_INFO[y-1900]&0xf));}
-function _monthDays(y,m){return((_LUNAR_INFO[y-1900]&(0x10000>>m))?30:29);}
-function getLunarMD(y, m, d){
-  var i, temp=0;
-  var baseDate = new Date(1900,0,31);
-  var objDate = new Date(y, m-1, d);
-  var offset = Math.round((objDate - baseDate)/86400000);
-  var lunarYear = 1900;
-  var daysInLunarYear = _lYearDays(lunarYear);
-  while(offset >= daysInLunarYear){
-    offset -= daysInLunarYear;
-    lunarYear++;
-    daysInLunarYear = _lYearDays(lunarYear);
-  }
-  var leap = _leapMonth(lunarYear);
-  var isLeap = false;
-  var lunarMonth = 1;
-  for(i=1;i<=12;i++){
-    if(leap>0 && i==(leap+1) && !isLeap){ i--; isLeap=true; temp=_leapDays(lunarYear); }
-    else { temp=_monthDays(lunarYear,i); }
-    if(isLeap && i==(leap+1)) isLeap=false;
-    offset -= temp;
-    lunarMonth = i;
-    if(offset < 0){ break; }
-  }
-  var lunarDay = offset + temp + 1;
-  return { lm: lunarMonth, ld: lunarDay, isLeap: isLeap };
-}
-function getLunarDateCN(y, m, d){
-  var r = getLunarMD(y, m, d);
-  var LUNAR_MONTH_CN = ['正','二','三','四','五','六','七','八','九','十','冬','腊'];
-  var LUNAR_DAY_CN = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
-  var ms = LUNAR_MONTH_CN[r.lm-1];
-  if(r.isLeap) ms = '闰'+ms;
-  return ms + '月' + LUNAR_DAY_CN[r.ld-1];
-}
+// ===== 生日提醒：按阳历（公历）月/日匹配，已移除农历换算 =====
 
 function renderBirthdays() {
   const container = document.getElementById('birthdayContainer');
@@ -887,31 +828,23 @@ function renderBirthdays() {
   });
   const totalWithBirth = bdayChildren.length;
 
-  // 预计算每位孩子的农历生日（出生当天的农历月/日/闰）
-  bdayChildren.forEach(c => {
-    const bd = parseBirthDate(c.birth_date);
-    const bl = bd ? getLunarMD(bd.y, bd.m, bd.d) : { lm: 0, ld: 0, isLeap: false };
-    c.lm = bl.lm; c.ld = bl.ld; c.isLeap = bl.isLeap;
-  });
-
-  // 按农历生日推算：找出当前视口月份里，农历月/日 = 该学员出生农历的「公历那天」
+  // 按阳历（公历）生日匹配：出生月/日 = 当月同一天
   const daysInMonth = new Date(year, m + 1, 0).getDate();
   const byDay = {};
-  for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
-    const dl = getLunarMD(year, m + 1, dayNum);
-    const arr = [];
-    bdayChildren.forEach(c => {
-      if (c.lm !== 0 && c.lm === dl.lm && c.ld === dl.ld && c.isLeap === dl.isLeap) {
-        arr.push({ name: c.name, className: c.classes.join('、') });
-      }
-    });
-    if (arr.length) byDay[dayNum] = arr;
-  }
+  bdayChildren.forEach(c => {
+    const bd = parseBirthDate(c.birth_date);
+    if (!bd || bd.m !== m + 1) return;
+    // 2 月 29 日出生：平年归到 2 月 28 日提醒，避免该年漏掉
+    let day = bd.d;
+    if (m === 1 && day === 29 && daysInMonth === 28) day = 28;
+    if (day < 1 || day > daysInMonth) return;
+    (byDay[day] || (byDay[day] = [])).push({ name: c.name, className: c.classes.join('、') });
+  });
 
   const monthCount = Object.values(byDay).reduce((a, arr) => a + arr.length, 0);
-  document.getElementById('bdayMonthLabel').textContent = year + '年 ' + _MONTH_NAMES[m] + '（农历提醒）';
+  document.getElementById('bdayMonthLabel').textContent = year + '年 ' + _MONTH_NAMES[m];
   const mc = document.getElementById('bdayMonthCount');
-  if (mc) mc.textContent = '本月农历生日 ' + monthCount + ' 位 🎂';
+  if (mc) mc.textContent = '本月生日 ' + monthCount + ' 位 🎂';
   const tc = document.getElementById('bdayTotalCount');
   if (tc) tc.textContent = totalWithBirth;
 
@@ -943,9 +876,7 @@ function renderBirthdays() {
     if (hasBday) { bg = '#fffbeb'; border = '#fbbf24'; }
     if (isToday) { bg = '#dbeafe'; border = '#2563eb'; bw = 2.5; extra = 'box-shadow:0 0 0 3px rgba(37,99,235,.18);'; }
     let cell = '<div style="border:' + bw + 'px solid ' + border + ';border-radius:10px;background:' + bg + ';padding:6px;position:relative;min-height:0;overflow-y:auto;' + extra + '">';
-    const lunarStr = getLunarDateCN(year, m + 1, dayNum);
-    cell += '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">';
-    cell += '<span style="font-size:10px;color:#a78bfa;font-weight:600;line-height:1.3">' + lunarStr + '</span>';
+    cell += '<div style="display:flex;justify-content:flex-end;align-items:flex-start;margin-bottom:4px">';
     cell += '<span style="display:flex;align-items:center;gap:4px">' + (isToday ? '<span style="font-size:10px;font-weight:800;background:#2563eb;color:#fff;border-radius:999px;padding:1px 7px;letter-spacing:1px">今天</span>' : '') + '<span style="font-size:' + (isToday ? '15px' : '13px') + ';font-weight:700;color:' + (isToday ? '#1d4ed8' : '#475569') + '">' + dayNum + '</span></span>';
     cell += '</div>';
     if (hasBday) {
@@ -984,23 +915,24 @@ function exportBirthdays() {
     const key = (s.phone || '') + '|' + nm;
     if (seenExp.has(key)) return;
     seenExp.set(key, true);
-    const bl = getLunarMD(bd.y, bd.m, bd.d);
     const cn = classMap[s.class_id] || '';
-    children.push({ name: s.name, className: cn, lm: bl.lm, ld: bl.ld, isLeap: bl.isLeap });
+    children.push({ name: s.name, className: cn, bm: bd.m, bday: bd.d });
   });
-  // 按农历生日推算当前月份对应的公历日
+  // 按阳历（公历）生日匹配：出生月/日 = 当月同一天
   const daysInMonth = new Date(year, m + 1, 0).getDate();
   const byDay = {};
-  for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
-    const dl = getLunarMD(year, m + 1, dayNum);
-    const arr = children.filter(c => c.lm !== 0 && c.lm === dl.lm && c.ld === dl.ld && c.isLeap === dl.isLeap)
-                        .map(c => c.name + (c.className ? '（' + c.className + '）' : ''));
-    if (arr.length) byDay[dayNum] = arr;
-  }
+  children.forEach(c => {
+    if (c.bm !== m + 1) return;
+    // 2 月 29 日出生：平年归到 2 月 28 日提醒，避免该年漏掉
+    let day = c.bday;
+    if (m === 1 && day === 29 && daysInMonth === 28) day = 28;
+    if (day < 1 || day > daysInMonth) return;
+    (byDay[day] || (byDay[day] = [])).push(c.name + (c.className ? '（' + c.className + '）' : ''));
+  });
   const days = Object.keys(byDay).map(Number).sort((a, b) => a - b);
-  const headers = ['公历日期（农历生日对应日）', _MONTH_NAMES[m] + '农历生日学员'];
+  const headers = ['日期', _MONTH_NAMES[m] + '生日学员'];
   const rows = days.map(d => [(m + 1) + '月' + d + '日', byDay[d].join('、')]);
-  exportCSV(headers, rows, '生日提醒_农历_' + ((m + 1) < 10 ? '0' + (m + 1) : (m + 1)) + '月_' + new Date().toISOString().slice(0, 10) + '.csv');
+  exportCSV(headers, rows, '生日提醒_阳历_' + ((m + 1) < 10 ? '0' + (m + 1) : (m + 1)) + '月_' + new Date().toISOString().slice(0, 10) + '.csv');
 }
 
 // 生成汇总卡片悬浮提示（已毕业学员/已毕业班级等）
