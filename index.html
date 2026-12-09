@@ -364,6 +364,7 @@ tr.drag-over-bottom td{box-shadow:inset 0 -3px 0 0 #3b82f6}
 <div class="section" id="sec-birthday">
   <div class="card">
     <h2>🎂 每月生日提醒
+      <span style="font-size:13px;color:#64748b;font-weight:500">共 <b id="bdayTotalCount" style="color:#ea580c">0</b> 名学员已登记出生日期</span>
       <span style="margin-left:auto;font-size:13px;color:#ea580c;font-weight:600" id="bdayMonthCount"></span>
       <button class="btn btn-gray btn-sm" onclick="exportBirthdays()" style="margin-left:10px">📥 导出当月</button></h2>
     <div class="bday-nav">
@@ -375,7 +376,6 @@ tr.drag-over-bottom td{box-shadow:inset 0 -3px 0 0 #3b82f6}
     <div class="bday-legend" style="margin:10px 0 4px;font-size:12px;color:#64748b">
       <span style="display:inline-block;margin-right:14px"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#fffbeb;border:1px solid #fbbf24;vertical-align:middle;margin-right:4px"></i>有学员生日</span>
       <span style="display:inline-block;margin-right:14px"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#dbeafe;border:2px solid #2563eb;vertical-align:middle;margin-right:4px"></i>今天</span>
-      <span>共 <b id="bdayTotalCount" style="color:#ea580c">0</b> 名学员已登记出生日期</span>
     </div>
     <div id="birthdayContainer"></div>
   </div>
